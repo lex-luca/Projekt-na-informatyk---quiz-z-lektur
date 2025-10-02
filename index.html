@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quizy wybranych lektur szkolnych klasy pierwszej liceum</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--accent:#2b6cb0;--muted:#6b7280}
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial;margin:0;background:var(--bg);color:#111}
+header{background:linear-gradient(90deg,#164e8c,#2b6cb0);color:white;padding:28px 16px;text-align:center}
+header h1{margin:0;font-size:1.8rem}
+.container{max-width:1100px;margin:28px auto;padding:0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.card{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 6px 18px rgba(15,23,42,0.06);display:flex;flex-direction:column;align-items:center;transition:transform 0.2s}
+.card:hover{transform:translateY(-4px)}
+.cover{width:120px;height:180px;background:#eee;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}
+.book-title{font-weight:700;margin:10px 0 6px;text-align:center;font-size:1rem}
+.book-sub{color:var(--muted);font-size:0.85rem;margin-bottom:8px;text-align:center}
+.btn{background:var(--accent);color:white;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.95rem}
+main h2{margin-top:0}
+.quiz-wrap{display:none}
+.question{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 4px 10px rgba(2,6,23,0.04)}
+.qtext{font-weight:600;margin-bottom:8px;font-size:1rem}
+.answers{display:flex;flex-direction:column;gap:8px}
+.answers label{display:flex;gap:10px;align-items:center;padding:10px;border-radius:8px;border:1px solid #eef2f7;font-size:0.95rem}
+.answers input{width:20px;height:20px}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.actions button{width:fit-content}
+.result{padding:12px;background:#e6fffa;border-radius:8px;margin-top:12px;font-weight:600}
+footer{margin:40px 0 60px;text-align:center;color:var(--muted)}
+.small{font-size:0.9rem;color:var(--muted)}
+
+@media(max-width:600px){
+.cover{width:100px;height:150px}
+.book-title{font-size:0.95rem}
+.book-sub{font-size:0.8rem}
+.answers label{font-size:0.9rem;padding:8px}
+.qtext{font-size:0.95rem}
+.btn{font-size:0.9rem;padding:6px 10px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Quizy wybranych lektur szkolnych klasy pierwszej liceum</h1>
+</header>
+<div class="container">
+<main>
+<h2>Spis lektur</h2>
+<div class="grid" id="books-grid"></div>
+<section id="quiz-area"></section>
+</main>
+<footer>
+<div class="small">Autor: wygenerowany kod — pytania i okładki w pełni przygotowane</div>
+</footer>
+</div>
+<script>
+const books=[
+  {id:'antygona',title:'Antygona — Sofokles',cover:'https://cdn.znak.com.pl/cdn-cgi/image/format=webp,quality=75/images/product/antygona-21381',questions:[
+{q:'Kto jest głównym bohaterem tragedii „Antygona”?',a:['Antygona','Kreon','Ismena','Haimon'],correct:[0]},
+{q:'Dlaczego Antygona chce pochować brata?',a:['Z nakazu króla','Z obowiązku religijnego','Z zemsty','Z miłości do Kreona'],correct:[1]},
+{q:'Kto jest władcą Teb w czasie akcji tragedii?',a:['Polinejkes','Kreon','Tezeusz','Haimon'],correct:[1]},
+{q:'Jaką karę grozi Antygonie za złamanie zakazu?',a:['Wygnanie','Śmierć','Grzywna','Praca przymusowa'],correct:[1]},
+{q:'Kto popełnia samobójstwo w tragedii?',a:['Antygona','Haimon','Kreon','Ismena'],correct:[0,1]},
+{q:'Kto jest narzeczonym Antygony?',a:['Polinejkes','Haimon','Tezeusz','Kreon'],correct:[1]},
+{q:'Dlaczego Ismena nie chce początkowo pomagać Antygonie?',a:['Bo boi się króla','Nie dba o brata','Nie rozumie zagrożenia','Nie zna prawa'],correct:[0]},
+{q:'Kto wtrąca się do sprawy w imieniu ludu?',a:['Chór','Tezeusz','Polinejkes','Haimon'],correct:[0]},
+{q:'Co symbolizuje postawa Antygony?',a:['Posłuszeństwo','Odwagę i sumienie','Bierność','Zemstę'],correct:[1]},
+{q:'Jak kończy się tragedia?',a:['Antygona żyje','Wszyscy giną','Antygona i Haimon umierają','Kreon zwycięża'],correct:[2]}
+]},
+{ id:'odyseja',title:'Odyseja — Homer',cover:'https://ecsmedia.pl/cdn-cgi/image/format=webp,width=544,height=544,/c/odyseja-b-iext197644381.jpg',questions:[
+{q:'Kto jest głównym bohaterem „Odysei”?',a:['Achilles','Odyseusz','Hektor','Agamemnon'],correct:[1]},
+{q:'Jak długo trwała podróż Odyseusza do Itaki?',a:['10 lat','5 lat','12 lat','7 lat'],correct:[0]},
+{q:'Kto towarzyszy Odyseuszowi w podróży?',a:['Polifem','Penelopa','Telemach','Mentor'],correct:[2]},
+{q:'Jak nazywa się żona Odyseusza?',a:['Antygona','Penelopa','Kleopatra','Helen'],correct:[1]},
+{q:'Co Odyseusz zrobił Polifemowi?',a:['Zabił go','Oślepił','Przeklął','Uciekł'],correct:[1]},
+{q:'Gdzie Odyseusz spędza czas u Kirke?',a:['Na wyspie','W pałacu','W lesie','Na morzu'],correct:[0]},
+{q:'Kto pomógł Odyseuszowi wrócić do Itaki?',a:['Zeus','Atena','Posejdon','Hera'],correct:[1]},
+{q:'Co robi Telemach?',a:['Wyrusza szukać ojca','Pozostaje w domu','Walczy','Umiera'],correct:[0]},
+{q:'Kim byli Cyklopi?',a:['Olbrzymy','Bogowie','Żeglarze','Królestwo'],correct:[0]},
+{q:'Kto jest narratorem „Odysei”?',a:['Homer','Odyseusz','Kreon','Achilles'],correct:[0]}
+]},
+{ id:'iliada',title:'Iliada — Homer',cover:'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1673992911i/79305149.jpg',questions:[
+{q:'Gdzie toczy się akcja „Iliady”?',a:['Teby','Troja','Sparta','Ateny'],correct:[1]},
+{q:'Kto zabija Hektora?',a:['Achilles','Patroklos','Agamemnon','Paris'],correct:[0]},
+{q:'Kim jest Achilles?',a:['Król','Wojownik','Kapłan','Żeglarz'],correct:[1]},
+{q:'Kto porwał Helenę?',a:['Paris','Menelaos','Agamemnon','Odyseusz'],correct:[0]},
+{q:'Kto przyczynia się do śmierci Patroklosa?',a:['Hektor','Achilles','Paris','Atena'],correct:[0]},
+{q:'Kto jest bogiem wojny?',a:['Ares','Zeus','Posejdon','Hefajstos'],correct:[0]},
+{q:'Kto jest narratorem Iliady?',a:['Homer','Kreon','Agamemnon','Odyseusz'],correct:[0]},
+{q:'Co symbolizuje tarcza Achillesa?',a:['Siłę','Pokój','Miłość','Śmierć'],correct:[0]},
+{q:'Kto prosi Achillesa o ciało Hektora?',a:['Priam','Kreon','Paris','Menelaos'],correct:[0]},
+{q:'Jak kończy się Iliada?',a:['Śmiercią Hektora','Zwycięstwem Troi','Pokojem','Śmiercią Achillesa'],correct:[2]}
+]}
+];
+// dodajemy pozostałe trzy quizy
+books.push(
+  {id:'makbet', title:'Makbet — William Szekspir', cover:'https://wolnelektury.pl/media/book/cover_clean/makbet_JFfYrp8.jpg', questions:[
+    {q:'Kto jest głównym bohaterem „Makbeta”?', a:['Makbet','Banquo','Lady Makbet','Duncan'], correct:[0]},
+    {q:'Kto przewiduje przyszłość Makbeta?', a:['Czarownice','Banquo','Lady Makbet','Duncan'], correct:[0]},
+    {q:'Co Makbet zleca po objęciu władzy?', a:['Zabicie króla','Podróż','Budowę pałacu','Pokój'], correct:[0]},
+    {q:'Kim jest Lady Makbet?', a:['Żoną Makbeta','Matką Banqua','Siostrą Duncana','Córką króla'], correct:[0]},
+    {q:'Jak kończy się Makbet?', a:['Śmiercią Makbeta','Zwycięstwem Makbeta','Ucieczką','Pokojem'], correct:[0]},
+    {q:'Kto jest królem Szkocji na początku akcji?', a:['Duncan','Makbet','Banquo','Malcolm'], correct:[0]},
+    {q:'Co Lady Makbet robi, by przekonać Makbeta?', a:['Nakazuje zabić Duncana','Odpoczywa','Wyjeżdża','Modli się'], correct:[0]},
+    {q:'Kto ostatecznie pokonuje Makbeta?', a:['Macduff','Banquo','Malcolm','Lady Makbet'], correct:[0]},
+    {q:'Kto jest świadkiem zbrodni?', a:['Lady Makbet','Czarownice','Banquo','Duncan'], correct:[0]},
+    {q:'Jaki jest temat tragedii?', a:['Władza i ambicja','Miłość','Przyjaźń','Podróże'], correct:[0]}
+  ]},
+  {id:'skapiec', title:'Skąpiec — Molier', cover:'https://image.ceneostatic.pl/data/products/352561/i-skapiec.jpg', questions:[
+    {q:'Kto jest głównym bohaterem „Skąpca”?', a:['Haras','Harpagon','Valere','Cleante'], correct:[1]},
+    {q:'Co Harpagon ceni najbardziej?', a:['Miłość','Pieniądze','Przyjaźń','Władzę'], correct:[1]},
+    {q:'Kto jest zakochany w Mariannie?', a:['Valere','Cleante','Harpagon','Frosine'], correct:[0]},
+    {q:'Dlaczego Harpagon chce wydać Mariannę za bogatego mężczyznę?', a:['Dla pieniędzy','Dla miłości','Dla przyjaźni','Dla władzy'], correct:[0]},
+    {q:'Co jest głównym motywem komedii?', a:['Chciwość','Zemsta','Podróż','Wojna'], correct:[0]},
+    {q:'Kto ostatecznie zdobywa serce Marianny?', a:['Valere','Harpagon','Cleante','Frosine'], correct:[0]},
+    {q:'Jak kończy się komedia?', a:['Harpagon traci pieniądze','Harpagon wygrywa','Wszyscy giną','Pokój'], correct:[0]},
+    {q:'Kto doradza Harpagonowi?', a:['Frosine','Cleante','Valere','Marianna'], correct:[0]},
+    {q:'Co symbolizuje postawa Harpagona?', a:['Chciwość','Odwagę','Miłość','Sprawiedliwość'], correct:[0]},
+    {q:'Kto jest obiektem humoru w komedii?', a:['Harpagon','Valere','Cleante','Frosine'], correct:[0]}
+  ]},
+  {id:'mitologia', title:'Mitologia — Jan Parandowski', cover:'https://dziupla.sowa.pl/f/yzipwscy64n43.jpg?imwh=200x321', questions:[
+    {q:'Kto jest królem bogów w mitologii greckiej?', a:['Zeus','Hades','Posejdon','Ares'], correct:[0]},
+    {q:'Kto ukradł ogień dla ludzi?', a:['Prometeusz','Zeus','Hermes','Apollo'], correct:[0]},
+    {q:'Kim była Atena?', a:['Bogini mądrości','Bogini miłości','Bogini wojny','Bogini łowów'], correct:[0]},
+    {q:'Kto został ukarany za zdradę bogów?', a:['Syzyf','Herkules','Odyseusz','Tezeusz'], correct:[0]},
+    {q:'Kto zabił Meduzę?', a:['Perseusz','Herkules','Achilles','Tezeusz'], correct:[0]},
+    {q:'Kto jest bogiem morza?', a:['Posejdon','Zeus','Hades','Apollo'], correct:[0]},
+    {q:'Kim była Afrodyta?', a:['Bogini miłości','Bogini wojny','Bogini mądrości','Bogini łowów'], correct:[0]},
+    {q:'Kto pokonał Minotaura?', a:['Tezeusz','Perseusz','Herkules','Odyseusz'], correct:[0]},
+    {q:'Kto był ojcem Heraklesa?', a:['Zeus','Hades','Posejdon','Ares'], correct:[0]},
+    {q:'Co symbolizuje Syzyf?', a:['Wieczne zmaganie','Siłę','Mądrość','Zemstę'], correct:[0]}
+  ]}
+);
+
+const grid=document.getElementById('books-grid');
+books.forEach(b=>{
+  const card=document.createElement('div'); card.className='card';
+  card.innerHTML=`<div class="cover"><img src="${b.cover}" alt="Okładka: ${b.title}"></div>
+  <div class="book-title">${b.title}</div>
+  <div class="book-sub">10 pytań — wielokrotny wybór (a,b,c,d)</div>
+  <a class="btn" href="#" data-id="${b.id}">Rozpocznij quiz</a>`;
+  grid.appendChild(card);
+});
+
+grid.addEventListener('click',e=>{
+  const a=e.target.closest('a[data-id]'); if(!a) return; e.preventDefault(); openQuiz(a.dataset.id);
+});
+
+function openQuiz(id){
+  const book=books.find(x=>x.id===id); if(!book) return;
+  const quizArea=document.getElementById('quiz-area'); quizArea.innerHTML='';
+  const wrapper=document.createElement('div'); wrapper.className='quiz-wrap'; wrapper.style.display='block';
+  wrapper.innerHTML=`<h2>Quiz: ${book.title}</h2><form id="quiz-form"></form>
+  <div class="actions"><button id="submit-btn" class="btn">Sprawdź odpowiedzi</button>
+  <a href="#" id="back-btn" class="small" style="text-decoration:underline;margin-left:10px">Powrót do listy lektur</a></div>
+  <div id="result-area"></div>`;
+  quizArea.appendChild(wrapper);
+
+  const form=document.getElementById('quiz-form');
+  book.questions.forEach((q,i)=>{
+    const div=document.createElement('div'); div.className='question';
+    let answersHTML='';
+    q.a.forEach((ans,j)=>{answersHTML+=`<label><input type="checkbox" name="q${i}" value="${j}"> ${ans}</label>`;});
+    div.innerHTML=`<div class="qtext">${i+1}. ${q.q}</div><div class="answers">${answersHTML}</div>`;
+    form.appendChild(div);
+  });
+
+  document.getElementById('submit-btn').addEventListener('click',e=>{
+    e.preventDefault(); let score=0;
+    book.questions.forEach((q,i)=>{
+      const selected=Array.from(document.querySelectorAll(`input[name=q${i}]:checked`)).map(x=>parseInt(x.value));
+      if(selected.length===q.correct.length && selected.every(v=>q.correct.includes(v))) score++;
+    });
+    const resultArea=document.getElementById('result-area');
+    resultArea.innerHTML=`<div class="result">Twój wynik: ${score}/${book.questions.length} punktów (${Math.round(score/book.questions.length*100)}%)</div>`;
+  });
+
+  document.getElementById('back-btn').addEventListener('click',e=>{
+    e.preventDefault(); wrapper.style.display='none';
+  });
+}
+</script>
+</body>
+</html>
